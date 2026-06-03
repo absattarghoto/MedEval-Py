@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Medical AI Chatbot</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #0a0f1e;
+      color: white;
+    }
+
+    /* HEADER */
+    .header {
+      height: 60px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .header .title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .header .title span {
+      color: #3b82f6;
+    }
+
+    .status {
+      font-size: 12px;
+      background: #22c55e;
+      color: black;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+
+    /* CHAT AREA */
+    .chat {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 65%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: white;
+      border-bottom-right-radius: 3px;
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: #111c33;
+      border: 1px solid #1f2a44;
+      border-bottom-left-radius: 3px;
+    }
+
+    /* INPUT */
+    .input-box {
+      display: flex;
+      padding: 12px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #1f2a44;
+      background: #0a0f1e;
+      color: white;
+      outline: none;
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    button {
+      margin-left: 10px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #3b82f6;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="title">🏥 Medical <span>AI Chatbot</span></div>
+  <div class="status">ONLINE</div>
+</div>
+
+<!-- CHAT -->
+<div class="chat" id="chat"></div>
+
+<!-- INPUT -->
+<div class="input-box">
+  <input id="msg" placeholder="Ask your medical question...">
+  <button onclick="send()">Send</button>
+</div>
+
+<script>
+async function send() {
+  let input = document.getElementById("msg");
+  let text = input.value.trim();
+  if (!text) return;
+
+  let chat = document.getElementById("chat");
+
+  chat.innerHTML += `<div class='msg user'>${text}</div>`;
+  input.value = "";
+
+  chat.scrollTop = chat.scrollHeight;
+
+  let res = await fetch("/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({message: text})
+  });
+
+  let data = await res.json();
+
+  chat.innerHTML += `<div class='msg bot'>${data.reply}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
